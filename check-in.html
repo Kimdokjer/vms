@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check In - VisitFlow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui'] } } } }</script>
+  <style>
+    .gradient-bg { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%); }
+    .text-gradient { background: clip-text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-image: linear-gradient(to right, #2563eb, #60a5fa); }
+    .btn-primary { @apply bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition shadow-lg shadow-blue-500/25; }
+    .btn-secondary { @apply bg-white hover:bg-gray-50 text-gray-700 font-semibold py-3 px-6 rounded-xl border-2 border-gray-200; }
+    .btn-success { @apply bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-xl transition shadow-lg shadow-emerald-500/25; }
+    .btn-danger { @apply bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-xl transition; }
+    .card { @apply bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100; }
+    .input-field { @apply w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 outline-none transition; }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <a href="index.html" class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center"><svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg></div>
+          <span class="text-xl font-bold text-gray-900">Visit<span class="text-gradient">Flow</span></span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="pt-16 min-h-screen">
+    <div class="max-w-5xl mx-auto px-4 py-8">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Visitor Check-In</h1>
+        <p class="text-gray-600">Enter your verification code</p>
+      </div>
+
+      <!-- Search Section -->
+      <div id="search-section" class="space-y-8">
+        <div class="card p-6 sm:p-8 max-w-md mx-auto">
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">Verification Code</label>
+              <input type="text" id="code" placeholder="Enter 8-character code" maxlength="8" class="input-field text-center text-xl tracking-widest font-mono uppercase">
+            </div>
+            <div id="error-message" class="hidden p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm"></div>
+            <button id="search-btn" class="btn-primary w-full">Find Appointment</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="card p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Today's Expected Visitors</h2>
+            <div id="today-appointments" class="space-y-3 max-h-80 overflow-y-auto"><p class="text-gray-500 text-center py-8">Loading...</p></div>
+          </div>
+          <div class="card p-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Currently Checked In</h2>
+            <div id="active-visitors" class="space-y-3 max-h-80 overflow-y-auto"><p class="text-gray-500 text-center py-8">Loading...</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Details Section -->
+      <div id="details-section" class="hidden max-w-md mx-auto">
+        <div class="card p-6 sm:p-8">
+          <div class="text-center mb-6">
+            <div class="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-4">
+              <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            </div>
+            <h2 id="visitor-name" class="text-2xl font-bold text-gray-900"></h2>
+            <p id="visitor-company" class="text-gray-500"></p>
+          </div>
+          <div class="flex justify-center mb-6"><canvas id="qr-canvas" class="rounded-lg"></canvas></div>
+          <div id="appointment-info" class="space-y-3 mb-6 p-4 bg-gray-50 rounded-xl"></div>
+          <div id="checkin-status" class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-center mb-4"></div>
+          <div class="space-y-3">
+            <button id="checkin-btn" class="btn-success w-full">Check In</button>
+            <button id="checkout-btn" class="hidden btn-danger w-full">Check Out</button>
+            <button id="back-btn" class="btn-secondary w-full">Search Another</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success Section -->
+      <div id="success-section" class="hidden max-w-md mx-auto">
+        <div class="card p-6 sm:p-8 text-center">
+          <div class="w-24 h-24 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-6">
+            <svg class="w-12 h-12 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+          <h2 class="text-2xl font-bold text-gray-900 mb-2">Checked In!</h2>
+          <p id="welcome-message" class="text-gray-600 mb-6"></p>
+          <div class="p-6 bg-emerald-50 rounded-xl mb-6">
+            <p class="text-sm text-emerald-600 mb-2">Badge Number</p>
+            <p id="success-badge" class="text-3xl font-mono font-bold text-emerald-700"></p>
+          </div>
+          <button onclick="resetSearch()" class="btn-secondary w-full">Check In Another</button>
+        </div>
+      </div>
+
+      <!-- Checkout Section -->
+      <div id="checkout-section" class="hidden max-w-md mx-auto">
+        <div class="card p-6 sm:p-8 text-center">
+          <div class="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-6">
+            <svg class="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+          </div>
+          <h2 class="text-2xl font-bold text-gray-900 mb-2">Thank You!</h2>
+          <p id="goodbye-message" class="text-gray-600 mb-6"></p>
+          <div class="p-6 bg-blue-50 rounded-xl mb-6">
+            <p class="text-sm text-blue-600 mb-2">Checked out at</p>
+            <p id="checkout-time" class="text-2xl font-semibold text-blue-700"></p>
+          </div>
+          <button onclick="resetSearch()" class="btn-secondary w-full">Check In Another</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="local-db.js"></script>
+  <script>
+    let currentAppointment = null;
+    let currentCheckIn = null;
+
+    const codeInput = document.getElementById('code');
+    const searchBtn = document.getElementById('search-btn');
+    const searchSection = document.getElementById('search-section');
+    const detailsSection = document.getElementById('details-section');
+    const successSection = document.getElementById('success-section');
+    const checkoutSection = document.getElementById('checkout-section');
+
+    function formatTime(isoString) {
+      return new Date(isoString).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function fetchTodayAppointments() {
+      const today = new Date().toISOString().split('T')[0];
+      const allApts = window.db.get('appointments');
+      const visitors = window.db.get('visitors');
+      const hosts = window.db.get('hosts');
+      
+      const todayApts = allApts.filter(a => a.scheduled_date === today);
+      const container = document.getElementById('today-appointments');
+      
+      if (!todayApts.length) { container.innerHTML = '<p class="text-gray-500 text-center py-8">No appointments</p>'; return; }
+      
+      container.innerHTML = todayApts.map(apt => {
+        const v = visitors.find(x => x.id === apt.visitor_id) || {};
+        const h = hosts.find(x => x.id === apt.host_id) || {};
+        return `
+          <div class="p-4 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer" onclick="searchByCode('${apt.verification_code}')">
+            <div class="flex justify-between">
+              <div><p class="font-semibold text-gray-900">${v.name || 'Unknown'}</p><p class="text-sm text-gray-500">${v.company || ''}</p></div>
+              <span class="text-sm font-medium text-blue-600">${apt.scheduled_time}</span>
+            </div>
+            <p class="text-sm text-gray-600 mt-1">Meeting: ${h.name || 'Unknown'}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function fetchActiveVisitors() {
+      const checkins = window.db.get('checkins').filter(c => !c.check_out_time);
+      const visitors = window.db.get('visitors');
+      const container = document.getElementById('active-visitors');
+      
+      if (!checkins.length) { container.innerHTML = '<p class="text-gray-500 text-center py-8">No active visitors</p>'; return; }
+      
+      container.innerHTML = checkins.map(c => {
+        const v = visitors.find(x => x.id === c.visitor_id) || {};
+        const apt = window.db.get('appointments').find(a => a.id === c.appointment_id) || {};
+        return `
+          <div class="p-4 bg-emerald-50 rounded-xl hover:bg-emerald-100 cursor-pointer border border-emerald-200" onclick="searchByCode('${apt.verification_code}')">
+            <div class="flex justify-between">
+              <div><p class="font-semibold text-gray-900">${v.name || 'Unknown'}</p><p class="text-sm text-gray-500">${v.company || ''}</p></div>
+              <span class="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs font-medium rounded-full">Badge: ${c.badge_number}</span>
+            </div>
+            <p class="text-sm text-gray-600 mt-1">Since: ${formatTime(c.check_in_time)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function searchByCode(code) {
+      codeInput.value = code;
+      searchAppointment();
+    }
+
+    function searchAppointment() {
+      const code = codeInput.value.toUpperCase().trim();
+      if (code.length < 8) { showError('Enter a valid 8-character code'); return; }
+
+      const apt = window.db.get('appointments').find(a => a.verification_code === code);
+      if (!apt) { showError('Invalid code'); return; }
+
+      const today = new Date().toISOString().split('T')[0];
+      if (apt.scheduled_date !== today) { showError(`Appointment is for ${apt.scheduled_date}`); return; }
+
+      const v = window.db.get('visitors').find(x => x.id === apt.visitor_id) || {};
+      const h = window.db.get('hosts').find(x => x.id === apt.host_id) || {};
+      
+      currentAppointment = { ...apt, visitor_name: v.name, visitor_company: v.company, host_name: h.name, host_department: h.department };
+      currentCheckIn = window.db.get('checkins').find(c => c.appointment_id === apt.id && !c.check_out_time);
+
+      showDetails();
+    }
+
+    function showError(msg) {
+      document.getElementById('error-message').textContent = msg;
+      document.getElementById('error-message').classList.remove('hidden');
+    }
+
+    function showDetails() {
+      searchSection.classList.add('hidden');
+      detailsSection.classList.remove('hidden');
+      successSection.classList.add('hidden');
+      checkoutSection.classList.add('hidden');
+
+      document.getElementById('visitor-name').textContent = currentAppointment.visitor_name;
+      document.getElementById('visitor-company').textContent = currentAppointment.visitor_company || 'No company';
+
+      if (typeof QRCode !== 'undefined') {
+          QRCode.toCanvas(document.getElementById('qr-canvas'), currentAppointment.verification_code, { width: 150, margin: 2 });
+      }
+
+      document.getElementById('appointment-info').innerHTML = `
+        <div class="flex items-center gap-3"><svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg><span>${currentAppointment.scheduled_date}</span></div>
+        <div class="flex items-center gap-3"><svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>${currentAppointment.scheduled_time}</span></div>
+        <div class="flex items-center gap-3"><svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg><span>${currentAppointment.host_name} (${currentAppointment.host_department})</span></div>
+        <div class="flex items-center gap-3"><svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>${currentAppointment.purpose}</span></div>
+      `;
+
+      const checkinStatus = document.getElementById('checkin-status');
+      const checkinBtn = document.getElementById('checkin-btn');
+      const checkoutBtn = document.getElementById('checkout-btn');
+
+      if (currentCheckIn) {
+        checkinStatus.classList.remove('hidden');
+        checkinStatus.innerHTML = `<p class="text-sm text-emerald-600">Checked in at ${formatTime(currentCheckIn.check_in_time)}</p><p class="text-sm text-emerald-600">Badge: ${currentCheckIn.badge_number}</p>`;
+        checkinBtn.classList.add('hidden');
+        checkoutBtn.classList.remove('hidden');
+      } else {
+        checkinStatus.classList.add('hidden');
+        checkinBtn.classList.remove('hidden');
+        checkoutBtn.classList.add('hidden');
+      }
+    }
+
+    function handleCheckIn() {
+      const badgeNumber = 'V' + Date.now().toString().slice(-6);
+      
+      window.db.insert('checkins', {
+        appointment_id: currentAppointment.id,
+        visitor_id: currentAppointment.visitor_id,
+        badge_number: badgeNumber,
+        check_in_time: new Date().toISOString(),
+        check_out_time: null
+      });
+
+      window.db.update('appointments', currentAppointment.id, { status: 'completed' });
+
+      detailsSection.classList.add('hidden');
+      successSection.classList.remove('hidden');
+      document.getElementById('welcome-message').textContent = `Welcome, ${currentAppointment.visitor_name}!`;
+      document.getElementById('success-badge').textContent = badgeNumber;
+
+      fetchTodayAppointments();
+      fetchActiveVisitors();
+    }
+
+    function handleCheckOut() {
+      window.db.update('checkins', currentCheckIn.id, { check_out_time: new Date().toISOString() });
+
+      detailsSection.classList.add('hidden');
+      checkoutSection.classList.remove('hidden');
+      document.getElementById('goodbye-message').textContent = `Goodbye, ${currentAppointment.visitor_name}!`;
+      document.getElementById('checkout-time').textContent = formatTime(new Date().toISOString());
+
+      fetchTodayAppointments();
+      fetchActiveVisitors();
+    }
+
+    function resetSearch() {
+      codeInput.value = '';
+      currentAppointment = null;
+      currentCheckIn = null;
+      document.getElementById('error-message').classList.add('hidden');
+      searchSection.classList.remove('hidden');
+      detailsSection.classList.add('hidden');
+      successSection.classList.add('hidden');
+      checkoutSection.classList.add('hidden');
+    }
+
+    searchBtn.addEventListener('click', searchAppointment);
+    codeInput.addEventListener('keypress', e => { if (e.key === 'Enter') searchAppointment(); });
+    document.getElementById('checkin-btn').addEventListener('click', handleCheckIn);
+    document.getElementById('checkout-btn').addEventListener('click', handleCheckOut);
+    document.getElementById('back-btn').addEventListener('click', resetSearch);
+
+    fetchTodayAppointments();
+    fetchActiveVisitors();
+  </script>
+</body>
+</html>

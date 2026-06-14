@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - VisitFlow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui'] } } } }</script>
+  <style>
+    .gradient-bg { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%); }
+    .text-gradient { background: clip-text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-image: linear-gradient(to right, #2563eb, #60a5fa); }
+    .btn-secondary { @apply bg-white hover:bg-gray-50 text-gray-700 font-semibold py-3 px-6 rounded-xl border-2 border-gray-200; }
+    .card { @apply bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100; }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+  <header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <a href="index.html" class="flex items-center gap-2">
+          <div class="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center"><svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg></div>
+          <span class="text-xl font-bold text-gray-900">Visit<span class="text-gradient">Flow</span></span>
+        </a>
+        <button id="refresh-btn" class="btn-secondary flex items-center gap-2">
+          <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          Refresh
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="pt-16 min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">Visitor Dashboard</h1>
+      <p class="text-gray-600 mb-6">Monitor and manage visitors</p>
+
+      <!-- Stats Cards -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="card p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Today Visitors</p>
+              <p id="stat-today" class="text-3xl font-bold text-gray-900 mt-1">0</p>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
+              <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            </div>
+          </div>
+        </div>
+        <div class="card p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Active Now</p>
+              <p id="stat-active" class="text-3xl font-bold text-gray-900 mt-1">0</p>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center">
+              <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+          </div>
+        </div>
+        <div class="card p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Total Visitors</p>
+              <p id="stat-total" class="text-3xl font-bold text-gray-900 mt-1">0</p>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center">
+              <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+          </div>
+        </div>
+        <div class="card p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">This Week</p>
+              <p id="stat-week" class="text-3xl font-bold text-gray-900 mt-1">0</p>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center">
+              <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Columns -->
+      <div class="grid lg:grid-cols-2 gap-6 mb-8">
+        <!-- Active Visitors -->
+        <div class="card p-6">
+          <h3 class="text-xl font-bold text-gray-900 mb-4">Active in Building</h3>
+          <div id="active-list" class="space-y-3 max-h-96 overflow-y-auto"><p class="text-gray-500 text-center py-8">Loading...</p></div>
+        </div>
+
+        <!-- Today's Appointments -->
+        <div class="card p-6">
+          <h3 class="text-xl font-bold text-gray-900 mb-4">Today's Appointments</h3>
+          <div id="today-list" class="space-y-3 max-h-96 overflow-y-auto"><p class="text-gray-500 text-center py-8">Loading...</p></div>
+        </div>
+      </div>
+
+      <!-- All Appointments Table -->
+      <div class="card p-6">
+        <h3 class="text-xl font-bold text-gray-900 mb-4">All Appointments (This Week)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Visitor</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Host</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Purpose</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Date/Time</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Status</th>
+                <th class="text-left py-3 px-4 font-semibold text-gray-700">Code</th>
+              </tr>
+            </thead>
+            <tbody id="appointments-table"><tr><td colspan="6" class="text-center py-8 text-gray-500">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Hosts -->
+      <div class="card p-6 mt-6">
+        <h3 class="text-xl font-bold text-gray-900 mb-4">Host Directory</h3>
+        <div id="hosts-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"><p class="text-gray-500">Loading...</p></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="local-db.js"></script>
+  <script>
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatTime(isoString) {
+      return new Date(isoString).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function getStatusClass(status) {
+      const classes = {
+        pending: 'bg-yellow-100 text-yellow-700',
+        confirmed: 'bg-blue-100 text-blue-700',
+        completed: 'bg-emerald-100 text-emerald-700',
+        cancelled: 'bg-red-100 text-red-700',
+        no_show: 'bg-gray-100 text-gray-700'
+      };
+      return classes[status] || 'bg-gray-100 text-gray-700';
+    }
+
+    function fetchAll() {
+      const refreshIcon = document.getElementById('refresh-icon');
+      refreshIcon.classList.add('animate-spin');
+      
+      setTimeout(() => { // Small delay for UI effect
+          const today = new Date().toISOString().split('T')[0];
+          
+          const appointments = window.db.get('appointments').sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+          const visitors = window.db.get('visitors');
+          const hosts = window.db.get('hosts');
+          const checkins = window.db.get('checkins');
+
+          const activeCheckins = checkins.filter(c => !c.check_out_time);
+          const todayApts = appointments.filter(a => a.scheduled_date === today);
+
+          // Stats
+          document.getElementById('stat-today').textContent = todayApts.length;
+          document.getElementById('stat-active').textContent = activeCheckins.length;
+          document.getElementById('stat-total').textContent = visitors.length;
+          document.getElementById('stat-week').textContent = appointments.length;
+
+          // Active visitors
+          const activeList = document.getElementById('active-list');
+          if (!activeCheckins.length) {
+            activeList.innerHTML = '<p class="text-gray-500 text-center py-8">No visitors in building</p>';
+          } else {
+            activeList.innerHTML = activeCheckins.map(v => {
+                const visitor = visitors.find(x => x.id === v.visitor_id) || {};
+                return `
+                  <div class="flex justify-between items-center p-4 bg-emerald-50 rounded-xl">
+                    <div>
+                      <p class="font-semibold text-gray-900">${visitor.name || 'Unknown'}</p>
+                      <p class="text-sm text-gray-500">Since ${formatTime(v.check_in_time)}</p>
+                    </div>
+                    <span class="px-3 py-1 bg-emerald-100 text-emerald-700 text-sm font-medium rounded-full">${v.badge_number}</span>
+                  </div>
+                `;
+            }).join('');
+          }
+
+          // Today appointments
+          const todayList = document.getElementById('today-list');
+          if (!todayApts.length) {
+            todayList.innerHTML = '<p class="text-gray-500 text-center py-8">No appointments</p>';
+          } else {
+            todayList.innerHTML = todayApts.map(apt => {
+                const visitor = visitors.find(x => x.id === apt.visitor_id) || {};
+                const host = hosts.find(x => x.id === apt.host_id) || {};
+                return `
+                  <div class="flex justify-between items-center p-4 bg-gray-50 rounded-xl">
+                    <div>
+                      <p class="font-semibold text-gray-900">${visitor.name || 'Unknown'}</p>
+                      <p class="text-sm text-gray-500">Meeting ${host.name || 'Unknown'} | ${apt.purpose}</p>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-medium text-blue-600">${apt.scheduled_time}</p>
+                      <span class="px-2 py-1 text-xs font-medium rounded-full ${getStatusClass(apt.status)}">${apt.status}</span>
+                    </div>
+                  </div>
+                `;
+            }).join('');
+          }
+
+          // Appointments table
+          const tableBody = document.getElementById('appointments-table');
+          if (!appointments.length) {
+            tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-gray-500">No appointments</td></tr>';
+          } else {
+            tableBody.innerHTML = appointments.map(apt => {
+                const visitor = visitors.find(x => x.id === apt.visitor_id) || {};
+                const host = hosts.find(x => x.id === apt.host_id) || {};
+                return `
+                  <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4">
+                      <p class="font-medium text-gray-900">${visitor.name || 'Unknown'}</p>
+                      <p class="text-sm text-gray-500">${visitor.company || ''}</p>
+                    </td>
+                    <td class="py-3 px-4">
+                      <p class="font-medium text-gray-900">${host.name || 'Unknown'}</p>
+                      <p class="text-sm text-gray-500">${host.department || ''}</p>
+                    </td>
+                    <td class="py-3 px-4 text-gray-700">${apt.purpose}</td>
+                    <td class="py-3 px-4">
+                      <p class="font-medium text-gray-900">${formatDate(apt.scheduled_date)}</p>
+                      <p class="text-sm text-gray-500">${apt.scheduled_time}</p>
+                    </td>
+                    <td class="py-3 px-4"><span class="px-3 py-1 text-xs font-medium rounded-full ${getStatusClass(apt.status)}">${apt.status}</span></td>
+                    <td class="py-3 px-4 font-mono text-sm text-gray-600">${apt.verification_code}</td>
+                  </tr>
+                `;
+            }).join('');
+          }
+
+          // Hosts
+          const hostsList = document.getElementById('hosts-list');
+          hostsList.innerHTML = hosts.map(host => `
+            <div class="p-4 bg-gray-50 rounded-xl">
+              <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                </div>
+                <div>
+                  <p class="font-semibold text-gray-900">${host.name}</p>
+                  <p class="text-sm text-gray-500">${host.department}</p>
+                </div>
+              </div>
+              <p class="text-sm text-gray-600">${host.email}</p>
+            </div>
+          `).join('');
+          
+          refreshIcon.classList.remove('animate-spin');
+      }, 300);
+    }
+
+    document.getElementById('refresh-btn').addEventListener('click', fetchAll);
+    fetchAll();
+  </script>
+</body>
+</html>
